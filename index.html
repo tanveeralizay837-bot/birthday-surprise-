@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Surprise For You 💜</title>
+
+  <!-- Google Font: elegant + modern pairing -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ======================================================
+       BACKGROUND LAYER
+       Floating stars/particles + soft glowing orbs.
+       Populated dynamically by JS (script.js) for randomness.
+  ======================================================= -->
+  <div class="bg-glow bg-glow--one"></div>
+  <div class="bg-glow bg-glow--two"></div>
+  <div id="particles" class="particles" aria-hidden="true"></div>
+
+  <!-- ======================================================
+       CANVAS for confetti burst animation
+  ======================================================= -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ======================================================
+       SCREEN 1 — OPENING / GIFT BOX EXPERIENCE
+  ======================================================= -->
+  <section id="intro-screen" class="screen intro-screen">
+    <div class="intro-content">
+      <p class="intro-eyebrow">for someone I truly cherish</p>
+      <h1 class="intro-title">
+        Hey<span class="dots">…</span> I made something
+        <span class="highlight">special</span> for you
+        <span class="wave">👀</span>
+      </h1>
+
+      <!-- Animated Gift Box -->
+      <button id="gift-box" class="gift-box" aria-label="Open your surprise">
+        <div class="gift-box__glow"></div>
+        <div class="gift-box__lid">
+          <div class="gift-box__bow">
+            <span class="bow__loop bow__loop--left"></span>
+            <span class="bow__loop bow__loop--right"></span>
+            <span class="bow__knot"></span>
+          </div>
+          <div class="gift-box__ribbon-lid"></div>
+        </div>
+        <div class="gift-box__base">
+          <div class="gift-box__ribbon-vertical"></div>
+          <div class="gift-box__sparkle gift-box__sparkle--1">✦</div>
+          <div class="gift-box__sparkle gift-box__sparkle--2">✧</div>
+          <div class="gift-box__sparkle gift-box__sparkle--3">✦</div>
+        </div>
+      </button>
+
+      <button id="open-btn" class="open-btn">
+        <span class="open-btn__text">Open Your Surprise</span>
+        <span class="open-btn__icon">✨</span>
+        <span class="open-btn__shine"></span>
+      </button>
+
+      <p class="intro-hint">tap the box or the button</p>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       TRANSITION OVERLAY
+       Full-screen flash / light-sweep that plays between
+       the intro and the reveal.
+  ======================================================= -->
+  <div id="transition-overlay" class="transition-overlay" aria-hidden="true">
+    <div class="transition-overlay__glow"></div>
+  </div>
+
+  <!-- ======================================================
+       SCREEN 2 — BIRTHDAY REVEAL
+  ======================================================= -->
+  <main id="reveal-screen" class="screen reveal-screen">
+
+    <!-- Floating music toggle -->
+    <button id="music-toggle" class="music-toggle" aria-label="Toggle Happy Birthday song">
+      <span class="music-toggle__icon">🎵</span>
+      <span class="music-toggle__bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+    </button>
+
+    <!-- Scroll progress bar — fills as the visitor scrolls through the reveal -->
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress__bar" id="scroll-progress-bar"></div>
+    </div>
+
+    <!-- Section dot navigation — jumps to the always-visible sections and
+         highlights the one currently in view. Hidden on small screens
+         (the progress bar above is the mobile-friendly indicator). -->
+    <nav class="section-nav" id="section-nav" aria-label="Section navigation">
+      <button class="section-nav__dot is-active" data-target="birthday-reveal" aria-label="Go to Birthday Reveal"></button>
+      <button class="section-nav__dot" data-target="message-section" aria-label="Go to Message"></button>
+      <button class="section-nav__dot" data-target="memories-section" aria-label="Go to Memories"></button>
+    </nav>
+
+    <!-- ---------- BIRTHDAY REVEAL ---------- -->
+    <section class="hero" id="birthday-reveal">
+
+      <!-- extra floaty layer just for this section: hearts + stars -->
+      <div class="hero__floaters" id="hero-floaters" aria-hidden="true"></div>
+
+      <!-- soft glow specific to the reveal section -->
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <p class="hero__eyebrow">✨ the wait is over ✨</p>
+
+      <h2 class="hero__title hero__title--entrance">
+        HAPPY BIRTHDAY<span class="hero__comma">,</span>
+        <span class="hero__name" id="friend-name">MY BEST FRIEND</span>
+        <span class="hero__cake-emoji">🎂</span>
+      </h2>
+
+      <p class="hero__subtitle hero__subtitle--entrance">
+        Today is all about celebrating <span class="hero__you">YOU</span>. ❤️
+      </p>
+
+      <!-- Banner that flashes up right after the candles are blown out,
+           just before the knife cuts the cake -->
+      <p class="candles-banner" id="candles-banner">
+        Candles Blown Out! <span class="candles-banner__icon">🕯️✨</span>
+      </p>
+
+      <!-- ---------- Premium 3D Birthday Cake ---------- -->
+      <!-- A fully layered, interactive luxury cake. JS drives the sequence
+           entirely through state classes on #cake:
+             is-clicked -> is-flickering -> is-blown-out -> is-knife-in
+             -> is-cutting -> is-sliced
+           Each stage is a distinct, cinematically-timed phase — see
+           initMakeAWish() in script.js. -->
+      <div class="cake3d" id="cake" role="button" tabindex="0" aria-label="Click to blow out the candles and cut the cake">
+
+        <!-- soft cinematic glow behind everything -->
+        <div class="cake3d__glow" aria-hidden="true"></div>
+
+        <!-- gently drifting gold motes around the cake -->
+        <div class="cake3d__ambient" aria-hidden="true">
+          <span class="mote mote--1"></span>
+          <span class="mote mote--2"></span>
+          <span class="mote mote--3"></span>
+          <span class="mote mote--4"></span>
+          <span class="mote mote--5"></span>
+          <span class="mote mote--6"></span>
+        </div>
+
+        <!-- ===== The 3D cake body, drawn as a true layered object so the
+             cut can slice through real geometry (top frosting, side wall,
+             ribbon seam, and — once cut — an interior cross-section)
+             rather than a flat image. ===== -->
+        <svg class="cake3d__svg" viewBox="0 0 260 300" aria-hidden="true">
+          <defs>
+            <!-- userSpaceOnUse (absolute coordinates) so this gradient
+                 paints identically wherever it's used — critical so the
+                 removable slice is pixel-matched to the cake and stays
+                 invisible as a seam until the cutting sequence runs. -->
+            <radialGradient id="cakeTop" gradientUnits="userSpaceOnUse" cx="103" cy="97" r="145">
+              <stop offset="0%" stop-color="#fffaf3"/>
+              <stop offset="42%" stop-color="#ffd9ec"/>
+              <stop offset="78%" stop-color="#f16fb0"/>
+              <stop offset="100%" stop-color="#d84f92"/>
+            </radialGradient>
+
+            <linearGradient id="cakeBody" gradientUnits="userSpaceOnUse" x1="130" y1="108" x2="130" y2="232">
+              <stop offset="0%" stop-color="#ffe3f3"/>
+              <stop offset="35%" stop-color="#f9b3d4"/>
+              <stop offset="72%" stop-color="#e572a8"/>
+              <stop offset="100%" stop-color="#c34483"/>
+            </linearGradient>
+
+            <linearGradient id="cakeBodyShade" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#000000" stop-opacity="0.22"/>
+              <stop offset="15%" stop-color="#000000" stop-opacity="0"/>
+              <stop offset="85%" stop-color="#000000" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+            </linearGradient>
+
+            <linearGradient id="ribbonGold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#a9762e"/>
+              <stop offset="20%" stop-color="#ffe8a8"/>
+              <stop offset="50%" stop-color="#ffd166"/>
+              <stop offset="80%" stop-color="#ffe8a8"/>
+              <stop offset="100%" stop-color="#a9762e"/>
+            </linearGradient>
+
+            <!-- exposed interior once a slice is removed: sponge, cream
+                 and berry-jam bands, like a real layered cake -->
+            <linearGradient id="layerStripes" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#f6e2c4"/>
+              <stop offset="9%"   stop-color="#f6e2c4"/>
+              <stop offset="9%"   stop-color="#fff8ea"/>
+              <stop offset="16%"  stop-color="#fff8ea"/>
+              <stop offset="16%"  stop-color="#e7bd85"/>
+              <stop offset="34%"  stop-color="#e7bd85"/>
+              <stop offset="34%"  stop-color="#c23a63"/>
+              <stop offset="40%"  stop-color="#c23a63"/>
+              <stop offset="40%"  stop-color="#eecb98"/>
+              <stop offset="58%"  stop-color="#eecb98"/>
+              <stop offset="58%"  stop-color="#fff8ea"/>
+              <stop offset="65%"  stop-color="#fff8ea"/>
+              <stop offset="65%"  stop-color="#e0a56d"/>
+              <stop offset="82%"  stop-color="#e0a56d"/>
+              <stop offset="82%"  stop-color="#c23a63"/>
+              <stop offset="88%"  stop-color="#c23a63"/>
+              <stop offset="88%"  stop-color="#d69760"/>
+              <stop offset="100%" stop-color="#d69760"/>
+            </linearGradient>
+
+            <radialGradient id="plateShine" cx="50%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- plate + contact shadow -->
+          <ellipse class="cake3d__plate-shadow" cx="130" cy="276" rx="118" ry="15"/>
+          <ellipse class="cake3d__plate" cx="130" cy="267" rx="110" ry="13"/>
+          <ellipse cx="130" cy="263" rx="90" ry="7" fill="url(#plateShine)"/>
+
+          <!-- ===== side wall (single premium tier) ===== -->
+          <path class="cake3d__body" d="M32,110 L32,230 A98,26 0 0 0 228,230 L228,110 Z" fill="url(#cakeBody)"/>
+          <path class="cake3d__body-shade" d="M32,110 L32,230 A98,26 0 0 0 228,230 L228,110 Z" fill="url(#cakeBodyShade)"/>
+
+          <!-- gold ribbon seam suggesting a second tier beneath the frosting -->
+          <path class="cake3d__ribbon" d="M32,172 Q130,192 228,172" fill="none" stroke="url(#ribbonGold)" stroke-width="6" stroke-linecap="round"/>
+          <g class="cake3d__pearls" fill="#fff6da">
+            <circle cx="52" cy="177.5" r="2.6"/>
+            <circle cx="80" cy="182.6" r="2.6"/>
+            <circle cx="108" cy="185.6" r="2.6"/>
+            <circle cx="152" cy="185.6" r="2.6"/>
+            <circle cx="180" cy="182.6" r="2.6"/>
+            <circle cx="208" cy="177.5" r="2.6"/>
+          </g>
+
+          <!-- ===== top frosting cap ===== -->
+          <ellipse class="cake3d__top" cx="130" cy="110" rx="98" ry="26" fill="url(#cakeTop)"/>
+
+          <!-- draped ganache drip along the rim -->
+          <path class="cake3d__drip" fill="#f6a3c8" opacity="0.92" d="
+            M34,101
+            Q30,124 42,122 Q52,120 51,105
+            Q52,130 68,127 Q82,124 78,107
+            Q80,132 98,129 Q114,126 109,108
+            Q112,133 130,130 Q148,133 151,108
+            Q146,126 162,129 Q180,132 182,107
+            Q178,124 192,127 Q208,130 209,105
+            Q208,120 218,122 Q228,124 226,101
+            Z"/>
+
+          <!-- soft glossy highlight across the top -->
+          <ellipse cx="98" cy="98" rx="46" ry="15" fill="#ffffff" opacity="0.32"/>
+
+          <!-- sprinkles + sugar pearls scattered on the back half of the
+               top (kept clear of the slice so they read correctly both
+               before and after the cut) -->
+          <g class="cake3d__sprinkles">
+            <circle cx="86" cy="88" r="3.4" fill="#ffe27a"/>
+            <circle cx="150" cy="80" r="3" fill="#ffffff"/>
+            <circle cx="176" cy="96" r="3.4" fill="#c98bf5"/>
+            <circle cx="112" cy="76" r="2.6" fill="#ffffff"/>
+            <circle cx="60" cy="100" r="2.8" fill="#c98bf5"/>
+            <circle cx="198" cy="104" r="2.8" fill="#ffe27a"/>
+          </g>
+
+          <!-- two small sugar roses, upper-left, well clear of the slice -->
+          <g class="cake3d__rose" transform="translate(76,92)">
+            <circle r="9" fill="#f7c9dd"/>
+            <circle r="6.4" fill="#f4a9c9"/>
+            <circle r="3.6" fill="#ef82b0"/>
+          </g>
+          <g class="cake3d__rose" transform="translate(178,86)">
+            <circle r="7.5" fill="#f7c9dd"/>
+            <circle r="5.2" fill="#f4a9c9"/>
+            <circle r="2.8" fill="#ef82b0"/>
+          </g>
+
+          <!-- ===== exposed interior — permanent, sits under the slice
+               and is only revealed once the slice is cut away ===== -->
+          <g class="cake3d__cavity">
+            <path class="cake3d__cavity-top" d="M130,110 L193,129.9 A98,26 0 0 0 96.5,134.4 Z" fill="#b23a67"/>
+            <path class="cake3d__cavity-face" d="M193,129.9 L193,230 L96.5,230 L96.5,134.4 A98,26 0 0 1 193,129.9 Z" fill="url(#layerStripes)"/>
+            <path class="cake3d__cavity-crumbs" d="M193,129.9 A98,26 0 0 0 96.5,134.4" fill="none" stroke="#8f2c50" stroke-width="1.4" opacity="0.5" stroke-dasharray="1.5 3"/>
+          </g>
+
+          <!-- ===== the cut slice — matches the cake exactly so it's
+               invisible as a seam until the cutting sequence runs, then
+               separates and fades to reveal the cavity above ===== -->
+          <g class="cake3d__slice" id="cakeSlice">
+            <path class="cake3d__slice-face" d="M193,129.9 L193,230 L96.5,230 L96.5,134.4 A98,26 0 0 0 193,129.9 Z" fill="url(#cakeBody)"/>
+            <path class="cake3d__slice-top" d="M130,110 L193,129.9 A98,26 0 0 1 96.5,134.4 Z" fill="url(#cakeTop)"/>
+            <circle cx="150" cy="118" r="2.4" fill="#ffe27a"/>
+            <circle cx="120" cy="122" r="2" fill="#ffffff"/>
+          </g>
+        </svg>
+
+        <!-- soft glossy sweep across the cake right as the cut lands -->
+        <div class="cake3d__top-sweep" aria-hidden="true"></div>
+
+        <!-- Candles sit on the back of the frosting cap, in HTML so the
+             flame / smoke micro-interactions stay crisp and independent
+             of the SVG scaling. -->
+        <div class="cake3d__candles">
+          <div class="candle candle--a"><span class="candle__flame"></span><span class="candle__smoke"></span><span class="candle__stick"></span></div>
+          <div class="candle candle--b"><span class="candle__flame"></span><span class="candle__smoke"></span><span class="candle__stick"></span></div>
+          <div class="candle candle--c"><span class="candle__flame"></span><span class="candle__smoke"></span><span class="candle__stick"></span></div>
+          <div class="candle candle--d"><span class="candle__flame"></span><span class="candle__smoke"></span><span class="candle__stick"></span></div>
+          <div class="candle candle--e"><span class="candle__flame"></span><span class="candle__smoke"></span><span class="candle__stick"></span></div>
+        </div>
+
+        <!-- Premium cake knife — hidden until the candles are out, then
+             swoops in on a cinematic diagonal and cuts through. -->
+        <div class="cake3d__knife" aria-hidden="true">
+          <span class="cake3d__knife-blade"></span>
+          <span class="cake3d__knife-bolster"></span>
+          <span class="cake3d__knife-handle"></span>
+        </div>
+      </div>
+
+      <!-- ---------- Make a Wish ---------- -->
+      <button id="wish-btn" class="wish-btn">
+        <span class="wish-btn__text">Make a Wish</span>
+        <span class="wish-btn__icon">✨</span>
+      </button>
+
+      <p id="wish-message" class="wish-message">
+        May every wish you make come true. ❤️
+      </p>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span></span>
+        <p>scroll down</p>
+      </div>
+    </section>
+
+    <!-- ---------- A LITTLE MESSAGE FOR YOU ---------- -->
+    <section class="letter-section reveal-on-scroll" id="message-section">
+
+      <!-- animated soft gradient background, scoped to this section -->
+      <div class="letter-section__bg" aria-hidden="true"></div>
+
+      <!-- floating hearts + particles layer, scoped to this section -->
+      <div class="letter-section__floaters" id="letter-floaters" aria-hidden="true"></div>
+
+      <h3 class="section-title letter-title">A Little <span>Message</span> For You</h3>
+
+      <div class="glass-card message-card message-card--letter">
+        <span class="quote-mark quote-mark--open">“</span>
+
+        <p class="message-text" id="message-text">
+          <!-- Filled in by BIRTHDAY_MESSAGE in js/script.js -->
+        </p>
+
+        <span class="quote-mark quote-mark--close">”</span>
+
+        <p class="message-signature">— <span class="js-signature-name">Mehreen Fatima</span> ✨</p>
+
+        <button id="memories-btn" class="memories-btn">
+          <span class="memories-btn__text">See Our Memories</span>
+          <span class="memories-btn__icon">📸</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ---------- MEMORY GALLERY ---------- -->
+    <section class="gallery-section reveal-on-scroll" id="memories-section">
+      <h3 class="section-title">Our <span>Memories</span></h3>
+      <p class="section-subtitle">a few of my favorite moments with you</p>
+
+      <!-- Cards are generated from the MEMORIES array in js/script.js —
+           don't edit figures here directly, edit MEMORIES instead. -->
+      <div class="gallery-grid" id="gallery-grid"></div>
+
+      <!-- ---------- Horizontal Memory Timeline ---------- -->
+      <div class="timeline">
+        <div class="timeline__track">
+          <div class="timeline__milestone">
+            <span class="timeline__dot"></span>
+            <span class="timeline__label">First Meeting</span>
+          </div>
+          <div class="timeline__milestone">
+            <span class="timeline__dot"></span>
+            <span class="timeline__label">First Memory</span>
+          </div>
+          <div class="timeline__milestone">
+            <span class="timeline__dot"></span>
+            <span class="timeline__label">Crazy Moments</span>
+          </div>
+          <div class="timeline__milestone">
+            <span class="timeline__dot"></span>
+            <span class="timeline__label">Best Days</span>
+          </div>
+          <div class="timeline__milestone timeline__milestone--today">
+            <span class="timeline__dot"></span>
+            <span class="timeline__label">Today ❤️</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- There's More ---------- -->
+      <button id="more-btn" class="more-btn">
+        <span class="more-btn__text">There's More…</span>
+        <span class="more-btn__icon">👀</span>
+      </button>
+    </section>
+
+    <!-- ======================================================
+         Everything below stays hidden until "There's More…" is
+         clicked — JS reveals it with a smooth entrance and scrolls
+         it into view.
+    ======================================================= -->
+    <div id="more-content" class="more-content">
+
+      <!-- ---------- WISH CARDS ---------- -->
+      <section class="wishes-section reveal-on-scroll">
+        <h3 class="section-title">Birthday <span>Wishes</span></h3>
+        <div class="wishes-grid">
+          <div class="glass-card wish-card">
+            <span class="wish-card__icon">🌸</span>
+            <p>May this year bring you softer mornings and louder laughs.</p>
+          </div>
+          <div class="glass-card wish-card">
+            <span class="wish-card__icon">🌙</span>
+            <p>May every dream you're chasing finally catch up to you.</p>
+          </div>
+          <div class="glass-card wish-card">
+            <span class="wish-card__icon">💫</span>
+            <p>May you always know how deeply, truly loved you are.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- WHY YOU'RE SPECIAL ---------- -->
+      <section class="special-section reveal-on-scroll" id="special-section">
+
+        <!-- floating hearts + particles, scoped to this section -->
+        <div class="special-section__floaters" id="special-floaters" aria-hidden="true"></div>
+
+        <h3 class="section-title">Why You're <span>Special</span> 🫶</h3>
+        <p class="section-subtitle">just a few of the reasons, out of endless more</p>
+
+        <div class="special-grid">
+          <div class="glass-card special-card">
+            <span class="special-card__icon">❤️</span>
+            <h4 class="special-card__title">Your Kindness</h4>
+            <p class="special-card__text">
+              The way you care for people, even on your hardest days,
+              never goes unnoticed.
+            </p>
+          </div>
+
+          <div class="glass-card special-card">
+            <span class="special-card__icon">😂</span>
+            <h4 class="special-card__title">Your Crazy Humor</h4>
+            <p class="special-card__text">
+              You can turn literally any moment into something
+              we'll be laughing about for years.
+            </p>
+          </div>
+
+          <div class="glass-card special-card">
+            <span class="special-card__icon">🤝</span>
+            <h4 class="special-card__title">Always Being There</h4>
+            <p class="special-card__text">
+              Through every high and low, you've shown up —
+              and that means more than words can say.
+            </p>
+          </div>
+
+          <div class="glass-card special-card">
+            <span class="special-card__icon">✨</span>
+            <h4 class="special-card__title">The Memories We Made</h4>
+            <p class="special-card__text">
+              Every silly, chaotic, unforgettable memory —
+              I wouldn't trade a single one.
+            </p>
+          </div>
+
+          <div class="glass-card special-card special-card--wide">
+            <span class="special-card__icon">🥹</span>
+            <h4 class="special-card__title">Simply Being YOU</h4>
+            <p class="special-card__text">
+              At the end of it all, it's just who you are —
+              and that's more than enough to be grateful for.
+            </p>
+          </div>
+        </div>
+
+        <p class="special-outro">Okay… but I saved one last surprise for you 👀</p>
+
+        <button id="surprise-btn" class="surprise-btn">
+          <span class="surprise-btn__text">One Last Surprise</span>
+          <span class="surprise-btn__icon">🎁</span>
+        </button>
+      </section>
+
+      <!-- ---------- Do You Love Me? ---------- -->
+      <section class="love-section reveal-on-scroll" id="love-section">
+        <div class="glass-card love-card">
+          <h3 class="love-card__question">Do you love me? 🥺</h3>
+
+          <div class="love-card__buttons">
+            <button id="love-yes-btn" class="love-btn love-btn--yes">Yes</button>
+            <button id="love-no-btn" class="love-btn love-btn--no">No</button>
+          </div>
+
+          <p id="love-answer" class="love-card__answer" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ======================================================
+           Stays hidden until "One Last Surprise 🎁" is clicked —
+           JS reveals it and scrolls it into view.
+      ======================================================= -->
+      <div id="surprise-content" class="more-content">
+
+        <!-- ---------- FINAL CELEBRATION ---------- -->
+        <section class="finale-section reveal-on-scroll">
+          <div class="glass-card finale-card">
+            <h3 class="finale-title">Here's to <span>You</span> 🎂</h3>
+            <p class="finale-text">
+              Thank you for being the friend who makes everything better.
+              I hope today feels exactly as special as you make every day
+              feel for everyone around you. Happy Birthday!
+            </p>
+            <button id="celebrate-btn" class="celebrate-btn">
+              Celebrate Again 🎉
+            </button>
+          </div>
+        </section>
+
+        <!-- ======================================================
+             THE FINAL SURPRISE — full-screen cinematic closer.
+             A scripted sequence (played once this section scrolls
+             into view, via JS in initFinalSurprise): a teaser line,
+             then the emotional message, then the birthday reveal —
+             each crossfading in place inside .final-surprise__stage.
+        ======================================================= -->
+        <section class="final-surprise" id="final-surprise">
+          <div class="final-surprise__bg" aria-hidden="true"></div>
+          <div class="final-surprise__glow final-surprise__glow--a" aria-hidden="true"></div>
+          <div class="final-surprise__glow final-surprise__glow--b" aria-hidden="true"></div>
+          <div class="final-surprise__stars" id="final-stars" aria-hidden="true"></div>
+          <div class="final-surprise__floaters" id="final-floaters" aria-hidden="true"></div>
+
+          <div class="final-surprise__content">
+
+            <!-- all three stages occupy the same grid cell and
+                 crossfade — controlled by JS adding/removing .is-active -->
+            <div class="final-surprise__stage">
+              <p class="final-surprise__wait" id="final-wait">
+                Wait<span class="dots">…</span> there's one more thing. <span class="wave">👀</span>
+              </p>
+
+              <div class="final-surprise__story" id="final-story">
+                <!-- Filled in by FINAL_MESSAGE in js/script.js -->
+              </div>
+
+              <div class="final-surprise__name-wrap" id="final-name-wrap">
+                <h2 class="final-surprise__name">
+                  Happy Birthday<span class="final-surprise__comma">,</span><br>
+                  <span id="final-friend-name">MY BEST FRIEND</span>
+                  <span class="final-surprise__cake">🎂✨</span>
+                </h2>
+              </div>
+            </div>
+
+            <!-- signature + replay, fades in once the name reveal lands -->
+            <div class="final-surprise__outro" id="final-outro">
+              <p class="final-surprise__signature">Made with <span class="beat">❤️</span> by <span class="js-signature-name">Mehreen Fatima</span></p>
+              <button id="replay-btn" class="replay-btn">
+                <span class="replay-btn__text">Replay the Surprise</span>
+                <span class="replay-btn__icon">🔄</span>
+              </button>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Background music — the source src is set from MUSIC_FILE in js/script.js -->
+  <audio id="bg-music" loop preload="none">
+    <source id="bg-music-source" src="assets/music/birthday-theme.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
